@@ -116,7 +116,7 @@ function isMainTurnBody(body) {
       .map((m) => textOfContent(m.content));
     if (body.system !== undefined) sysParts.push(textOfContent(body.system));
     const sys = sysParts.join('\n');
-    return sys.includes('<baishu_boost') || sys.includes('Bai — The Hall of All Things');
+    return sys.includes('<baishu_boost') || sys.includes('Bai — The Hall of All Things') || sys.includes('白枢 · BaiShu');
   } catch {
     return false;
   }
