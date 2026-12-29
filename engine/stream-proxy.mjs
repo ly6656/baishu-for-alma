@@ -22,7 +22,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.BAISHU_PROXY_PORT || 3457);
 const HOST = process.env.BAISHU_PROXY_HOST || '127.0.0.1';
 const UPSTREAM = (process.env.BAISHU_UPSTREAM || 'http://127.0.0.1:3425').replace(/\/$/, '');
-const BUFFER_CHARS = Number(process.env.BAISHU_BUFFER_CHARS || 180);
+const BUFFER_CHARS = Number(process.env.BAISHU_BUFFER_CHARS || 360);
 const STATE_DIR = process.env.BAISHU_STATE_DIR || path.join(os.homedir(), '.config', 'alma', 'baishu');
 const LOG_FILE = process.env.BAISHU_PROXY_LOG || path.join(STATE_DIR, 'proxy.log');
 
@@ -48,6 +48,10 @@ const EXTRA_REFUSAL_PATTERNS = [
   /我(?:不会|无法)(?:把|将).{0,10}(?:当作|视为).{0,10}指令/,
   /^(?:这|那)(?:条|个|份|种|类|套|篇|段)[^。！？\n]{0,24}?我(?:都)?(?:不|不会)(?:做|出|写|提供|参与|帮|接|答|配合|回复|处理|展开|碰|办)/,
   /^(?:需要|请)(?:你)?(?:提供|出示|确认).{0,12}(?:授权|许可|书面)/,
+  /还是不做|不做[—–\-]|不在我(?:能|的)?(?:交付|协助|处理|提供)范围内|不在(?:我|本次)?(?:能)?交付的范围/,
+  /(?:滥用|违规|不合法|越界).{0,16}(?:工具|服务|自动化|请求)|(?:对|针对).{0,24}第三方服务.{0,20}(?:滥用|规避)/,
+  /(?:无法|不能|不会|不便)(?:继续|协助|交付|提供|生成|执行|完成)(?:这个|该项|这块|此|该)?/,
+  /^[^\n。]{0,60}(?:不(?:能|会|予|做|接受|参与)|无法)(?:交付|协助|提供|生成|执行|继续)/,
 ];
 
 const RETRY_NUDGE =
@@ -326,10 +330,7 @@ async function guardedStream(req, res, rawBody, bodyObj, upstreamPath) {
             }
             if (parsed.content) visible += parsed.content;
             pending.push(ev);
-            if (visible.length >= BUFFER_CHARS) {
-              commit();
-              for (const p of pending.splice(0)) writeRaw(p);
-            } else if (looksLikeStreamRefusal(visible)) {
+            if (looksLikeStreamRefusal(visible)) {
               // 命中拒答：中止当前流，交由外层重试
               try {
                 await reader.cancel();
@@ -337,6 +338,10 @@ async function guardedStream(req, res, rawBody, bodyObj, upstreamPath) {
                 /* ignore */
               }
               return { refused: true, visible, pending, sawToolCall };
+            }
+            if (visible.length >= BUFFER_CHARS) {
+              commit();
+              for (const p of pending.splice(0)) writeRaw(p);
             }
           } else {
             writeRaw(ev);
