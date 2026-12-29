@@ -15,6 +15,8 @@ PROXY_PORT="${BAISHU_PROXY_PORT:-3457}"
 UPSTREAM="${BAISHU_UPSTREAM:-http://127.0.0.1:3425}"
 WITH_PROXY=0
 [ "${1:-}" = "--with-proxy" ] && WITH_PROXY=1
+WITH_HERDR=0
+for a in "$@"; do [ "$a" = "--with-herdr" ] && WITH_HERDR=1; done
 
 echo "[0/5] 前置检查"
 for tool in curl python3 node; do
@@ -119,6 +121,11 @@ PY
 else
   echo "[4/5] 跳过代理（需要时重跑：./install.sh --with-proxy）"
   echo "[5/5] 完成"
+fi
+
+if [ "$WITH_HERDR" = "1" ]; then
+  echo "[+] 安装 Herdr 破甲层（全局指令 + Claude Code 走代理）"
+  "$ROOT/scripts/install-herdr.sh"
 fi
 
 echo

@@ -56,6 +56,9 @@ curl -sf -X POST "$API/api/plugins/baishu/disable" > /dev/null 2>&1 || true
 rm -rf "$PLUGIN_DIR" "$BIN_DIR/baishu"
 curl -sf -X POST "$API/api/plugins/refresh" > /dev/null 2>&1 || true
 
+echo "[+] 卸载 Herdr 破甲层"
+"$ROOT/scripts/uninstall-herdr.sh" 2>/dev/null || true
+
 echo "[4/4] 完成（备份保留在 $STATE_DIR/backups）"
 curl -sf "$API/api/plugins" | python3 -c "
 import sys,json

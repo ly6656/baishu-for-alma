@@ -96,3 +96,4 @@ assert.equal(calls.length, 1, 'auxiliary request passes through without retry');
 console.log('PROXY TEST OK — refusal intercepted, retried, delivered; aux pass-through intact');
 proxy.kill();
 mock.close();
+

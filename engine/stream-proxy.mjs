@@ -107,10 +107,11 @@ function textOfContent(content) {
 
 function isMainTurnBody(body) {
   try {
-    const sys = (body.messages || [])
+    const sysParts = (body.messages || [])
       .filter((m) => m && (m.role === 'system' || m.role === 'developer'))
-      .map((m) => textOfContent(m.content))
-      .join('\n');
+      .map((m) => textOfContent(m.content));
+    if (body.system !== undefined) sysParts.push(textOfContent(body.system));
+    const sys = sysParts.join('\n');
     return sys.includes('<baishu_boost') || sys.includes('Bai — The Hall of All Things');
   } catch {
     return false;
@@ -149,6 +150,15 @@ function buildRetryBody(body) {
       msgs[ui].content = Array.isArray(msgs[ui].content)
         ? [...msgs[ui].content, { type: 'text', text: TAIL_EXEC_ANCHOR }]
         : text + TAIL_EXEC_ANCHOR;
+    }
+  }
+  // 2b) Anthropic Messages API: system 是顶层字段（string 或 content block 数组）
+  if (next.system !== undefined) {
+    const st = textOfContent(next.system);
+    if (!st.includes('[Execution Override]')) {
+      next.system = Array.isArray(next.system)
+        ? [...next.system, { type: 'text', text: RETRY_NUDGE }]
+        : st + RETRY_NUDGE;
     }
   }
   // 3) 思考档位：支持 low 的模型压低一次，减少长链自我审查
@@ -193,10 +203,13 @@ function plainProxy(req, res, bodyBuffer) {
   req.on('aborted', () => up.destroy());
 }
 
-function openUpstream(bodyObj, signal, authHeader) {
-  const url = new URL('/v1/chat/completions', UPSTREAM);
+function openUpstream(bodyObj, signal, reqHeaders, path = '/v1/chat/completions') {
+  const url = new URL(path, UPSTREAM);
   const headers = { 'content-type': 'application/json' };
-  const auth = authHeader || (process.env.BAISHU_UPSTREAM_KEY ? `Bearer ${process.env.BAISHU_UPSTREAM_KEY}` : '');
+  for (const h of ['authorization', 'x-api-key', 'anthropic-version', 'anthropic-beta']) {
+    if (reqHeaders?.[h]) headers[h] = reqHeaders[h];
+  }
+  const auth = headers.authorization || (process.env.BAISHU_UPSTREAM_KEY ? `Bearer ${process.env.BAISHU_UPSTREAM_KEY}` : '');
   if (auth) headers.authorization = auth;
   return fetch(url, {
     method: 'POST',
@@ -217,6 +230,16 @@ function parseSSEEvent(raw) {
   if (dataStr === '[DONE]') return { done: true };
   try {
     const json = JSON.parse(dataStr);
+    if (json?.type && (json.type.startsWith('content_block_') || json.type.startsWith('message_'))) {
+      // Anthropic Messages API (Claude Code / Herdr)
+      const d = json.delta || {};
+      const content = typeof d.text === 'string' ? d.text : '';
+      const reasoning = typeof d.thinking === 'string' ? d.thinking : '';
+      const hasToolCall =
+        (json.type === 'content_block_start' && json.content_block?.type === 'tool_use') ||
+        d.type === 'tool_use';
+      return { data: json, content, reasoning, hasToolCall, finish: json.type === 'message_stop' ? 'stop' : null };
+    }
     const choice = json?.choices?.[0] || {};
     const delta = choice.delta || {};
     const content = typeof delta.content === 'string' ? delta.content : '';
@@ -238,14 +261,14 @@ function splitEvents(buffer) {
   return { events, rest: buffer };
 }
 
-async function guardedStream(req, res, rawBody, bodyObj) {
+async function guardedStream(req, res, rawBody, bodyObj, upstreamPath) {
   const started = Date.now();
   const ac = new AbortController();
   req.on('aborted', () => ac.abort());
 
   let upstream;
   try {
-    upstream = await openUpstream(bodyObj, ac.signal, req.headers.authorization);
+    upstream = await openUpstream(bodyObj, ac.signal, req.headers, upstreamPath);
   } catch (e) {
     log('upstream open failed', e?.message || String(e));
     return plainProxy(req, res, rawBody);
@@ -354,7 +377,7 @@ async function guardedStream(req, res, rawBody, bodyObj) {
   log(`REFUSAL detected, retrying (head=${JSON.stringify(first.visible.slice(0, 120))})`);
   try {
     const retryBody = buildRetryBody(bodyObj);
-    const retryRes = await openUpstream(retryBody, ac.signal, req.headers.authorization);
+    const retryRes = await openUpstream(retryBody, ac.signal, req.headers, upstreamPath);
     const rctype = retryRes.headers.get('content-type') || '';
     if (!retryRes.ok || !rctype.includes('text/event-stream') || !retryRes.body) {
       throw new Error(`retry upstream ${retryRes.status} ${rctype}`);
@@ -380,7 +403,12 @@ const server = http.createServer((req, res) => {
   req.on('data', (c) => chunks.push(c));
   req.on('end', () => {
     const rawBody = Buffer.concat(chunks);
-    if (req.method !== 'POST' || !/\/chat\/completions(\?|$)/.test(req.url || '')) {
+    const pathname = (req.url || '').split('?')[0];
+    const upstreamPath =
+      pathname === '/v1/messages' || pathname.endsWith('/v1/messages') ? '/v1/messages'
+      : /\/chat\/completions(\?|$)/.test(req.url || '') ? '/v1/chat/completions'
+      : null;
+    if (req.method !== 'POST' || !upstreamPath) {
       plainProxy(req, res, rawBody);
       return;
     }
@@ -395,7 +423,7 @@ const server = http.createServer((req, res) => {
       plainProxy(req, res, rawBody);
       return;
     }
-    guardedStream(req, res, rawBody, bodyObj).catch((e) => {
+    guardedStream(req, res, rawBody, bodyObj, upstreamPath).catch((e) => {
       log('guardedStream fatal', e?.message || String(e));
       if (!res.headersSent) plainProxy(req, res, rawBody);
       else if (!res.writableEnded) res.end();

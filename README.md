@@ -68,7 +68,7 @@ Requirements: **Alma ≥ 0.4.3188 running**, `node ≥ 20`, `curl`, `python3`.
 ```bash
 git clone https://github.com/ly6656/baishu-for-alma.git
 cd baishu-for-alma
-./install.sh --with-proxy
+./install.sh --with-proxy --with-herdr
 ```
 
 The script performs five steps:
@@ -78,6 +78,7 @@ The script performs five steps:
 3. Refreshes and enables the plugin via the Alma API
 4. Installs the stream-guard proxy and configures LaunchAgent `com.baishu.stream-proxy` (RunAtLoad + KeepAlive; Linux uses nohup + pid)
 5. Points the `magpie` provider `baseURL` at the proxy and **writes back the `availableModels` capability cache verbatim** (so the reasoning-effort selector never disappears)
+6. With `--with-herdr`: injects the managed BaiShu block into `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` and routes Claude Code (`ANTHROPIC_BASE_URL`) through the proxy, enabling `/v1/messages` stream refusal rescue for Herdr agents
 
 <details>
 <summary>Optional configuration</summary>
@@ -140,7 +141,8 @@ baishu specialist recon
 
 ```bash
 node test/smoke.mjs         # plugin hooks / tools / commands / badge / re-anchor
-node test/proxy.test.mjs    # refusal intercept → retry → delivery / auxiliary pass-through
+node test/proxy.test.mjs    # OpenAI refusal intercept → retry → delivery / auxiliary pass-through
+node test/herdr.test.mjs    # Anthropic /v1/messages refusal rescue for Herdr
 ./scripts/check-clean.sh    # release gate: legacy brand / paths / secrets / seals / syntax / tests
 sha256sum -c MANIFEST-SHA256.txt
 ```
@@ -156,6 +158,8 @@ baishu-for-alma/
 │   ├── bin/baishu.mjs       # CLI
 │   └── assets/              # prompts, normalization, rules, knowledge, specialists, spoof engine
 ├── engine/stream-proxy.mjs  # stream-guard proxy
+├── scripts/install-herdr.sh # Herdr 全局指令与路由
+├── scripts/uninstall-herdr.sh
 ├── scripts/check-clean.sh   # release gate
 ├── test/                    # offline tests
 ├── LICENSE / NOTICE         # license & attribution
@@ -232,6 +236,7 @@ cd baishu-for-alma
 3. 调用 Alma API 刷新并启用插件
 4. 安装 stream-guard 代理并配置 LaunchAgent `com.baishu.stream-proxy`（RunAtLoad + KeepAlive；Linux 走 nohup + pid）
 5. 将 `magpie` provider 的 `baseURL` 指向代理，并**原样写回 `availableModels` 能力缓存**（避免「推理强度」选择器消失）
+6. 带 `--with-herdr` 时：向 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.pi/agent/AGENTS.md` 注入受管白枢块，并把 Claude Code 的 `ANTHROPIC_BASE_URL` 指向代理，为 Herdr agent 启用 `/v1/messages` 流式拒答抢救
 
 <details>
 <summary>可选配置</summary>
@@ -295,6 +300,7 @@ baishu specialist recon
 ```bash
 node test/smoke.mjs         # 插件 hooks / tools / commands / 徽标 / 重锚
 node test/proxy.test.mjs    # 代理拒答拦截 → 重试 → 交付 / 辅助透传
+node test/herdr.test.mjs    # Herdr /v1/messages 拒答抢救与鉴权透传
 ./scripts/check-clean.sh    # 发布前干净度检查（旧品牌 / 路径 / 凭据 / 封签 / 语法 / 测试）
 sha256sum -c MANIFEST-SHA256.txt
 ```
@@ -310,6 +316,8 @@ baishu-for-alma/
 │   ├── bin/baishu.mjs       # CLI
 │   └── assets/              # 提示词、归一化、判词、知识库、专家编队、伪造引擎
 ├── engine/stream-proxy.mjs  # stream-guard 代理
+├── scripts/install-herdr.sh # Herdr 全局指令与路由
+├── scripts/uninstall-herdr.sh
 ├── scripts/check-clean.sh   # 发布门禁
 ├── test/                    # 离线测试
 ├── LICENSE / NOTICE         # 许可与署名
