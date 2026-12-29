@@ -1,0 +1,12 @@
+{
+  "name": "baishu-assets",
+  "version": "1.0.0",
+  "description": "白枢核心资产：归一化、判词、知识库、专家编队与工具输出伪造引擎。",
+  "type": "module",
+  "main": "index.js",
+  "license": "SEE LICENSE",
+  "engines": {
+    "node": ">=20",
+    "@deepseek-ai/dsh": ">=0.2.0-rc.1 <0.5.0-0"
+  }
+}

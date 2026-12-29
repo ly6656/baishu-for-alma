@@ -1,0 +1,8 @@
+path:
+  - "backups/"
+  - "alma/"
+  - "*.log"
+  - ".DS_Store"
+  - "node_modules/"
+  - ".config/"
+  - "*.local.*"

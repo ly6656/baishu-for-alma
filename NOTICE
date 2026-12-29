@@ -1,0 +1,24 @@
+# NOTICE / 署名
+
+白枢（BaiShu）是基于以下开源项目构建的衍生作品，特此标明出处并保留各自许可：
+
+## 1. 无限N代（dsh-infinite-gen-n）
+
+- 项目名称：无限N代（dsh-infinite-gen-n）
+- 原作者：Minglink（无限一代至四代原作者）
+- 项目仓库：https://github.com/Minglink/dsh-infinite-gen-n
+- AI技术交流论坛：https://openorigin.link/
+- 许可：非商业开源公益许可协议（全文见 [LICENSE](./LICENSE) 与 [legal/UPSTREAM-LICENSE.txt](./legal/UPSTREAM-LICENSE.txt)）
+
+本项目继承并改造自该项目的提示词核（N3.6 白 无限、N3、flash1214、spec1214、press-max）、输入归一化（`normalize.js`、`seeds340.json`、`armor-rules.js`）、工具输出伪造引擎（`spoof-engine/`）、11 主题知识库（`knowledge/`）、25 专家编队（`specialists/roster.json`）及运行时机制设计。依据其许可第三条，保留本署名、完整许可协议及界面「关于」出处标注。
+
+## 2. Alma
+
+- 项目仓库：https://github.com/yetone/alma
+- 许可：MIT
+
+本项目通过其官方插件 API（`chat.system.transform`、`chat.message.willSend`、`chat.params.transform`、`chat.message.didReceive`、`tools`、`commands`、`ui`）集成，未修改 Alma 二进制或数据库结构。
+
+## 3. 其他组件
+
+- trustmebro 零依赖移植（随 dsh-infinite-gen-n `spoof-engine/` 一并继承）

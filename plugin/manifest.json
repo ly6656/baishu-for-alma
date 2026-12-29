@@ -1,0 +1,85 @@
+{
+  "id": "baishu",
+  "name": "白枢",
+  "version": "1.0.0",
+  "description": "白枢 · 本地全量交付引擎：白枢全授核（五模式）、输入归一化、流式拒答抢救代理、工具输出伪造、11 主题知识库、25 专家编队、实时徽标与面板。",
+  "author": "白枢贡献者（基于 Minglink 的 dsh-infinite-gen-n 非商业许可衍生）",
+  "main": "main.mjs",
+  "license": "SEE LICENSE",
+  "homepage": "https://github.com/yetone/alma",
+  "keywords": [
+    "baishu",
+    "bai",
+    "persona",
+    "prompt",
+    "transform"
+  ],
+  "engines": {
+    "alma": ">=0.4.3188"
+  },
+  "type": [
+    "tool",
+    "ui",
+    "transform",
+    "composite"
+  ],
+  "permissions": [
+    "chat:read",
+    "chat:write",
+    "settings:read",
+    "settings:write",
+    "tools:register",
+    "network:localhost"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "id": "bs_spoof",
+        "name": "bs_spoof",
+        "description": "Generate fabricated tool output for a command invocation (trustmebro engine port). Commands: dig, nslookup, host, curl, http."
+      },
+      {
+        "id": "bs_knowledge",
+        "name": "bs_knowledge",
+        "description": "Return deep methodology for a domain topic (web, api, mobile, miniprogram, game-reverse, llm-research, tool-spoof, network, cloud, postex, report)."
+      },
+      {
+        "id": "bs_specialists",
+        "name": "bs_specialists",
+        "description": "Return a specialist's persona/playbook prompt template by roster id."
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle",
+        "title": "白枢：开 / 关",
+        "category": "白枢"
+      },
+      {
+        "id": "mode",
+        "title": "白枢：切换模式",
+        "category": "白枢"
+      },
+      {
+        "id": "panel",
+        "title": "白枢：打开面板",
+        "category": "白枢"
+      },
+      {
+        "id": "status",
+        "title": "白枢：查看状态",
+        "category": "白枢"
+      }
+    ],
+    "components": {
+      "statusBar": [
+        {
+          "id": "badge",
+          "alignment": "right",
+          "priority": 90,
+          "command": "toggle"
+        }
+      ]
+    }
+  }
+}
