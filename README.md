@@ -107,7 +107,7 @@ Restores `baseURL`, stops and removes the LaunchAgent, disables and removes the 
 
 ### Usage
 
-**UI** — click **⬡ BaiShu · Enabled** in the composer tools row to open the dock panel; or toggle the whole plugin in **Alma → Settings → Plugins → BaiShu**.
+**UI** — click **⬡ BaiShu · Enabled** in the composer tools row to open the dock panel; or toggle the whole plugin in **Alma → Settings → Plugins → BaiShu**. The panel switch is synced with the Herdr layer: turning BaiShu off also removes the global agent instruction block and restores `ANTHROPIC_BASE_URL` to `3425`; turning it on re-applies both.
 
 **API**
 
@@ -265,7 +265,7 @@ cd baishu-for-alma
 
 ### 使用方式
 
-**界面** — 点输入框工具行 **⬡ 白枢 · 已启用** 打开控制面板；或在 **Alma → 设置 → 插件 → 白枢** 启用/停用整个插件。
+**界面** — 点输入框工具行 **⬡ 白枢 · 已启用** 打开控制面板；或在 **Alma → 设置 → 插件 → 白枢** 启用/停用整个插件。面板开关与 Herdr 破甲层同步：关闭时同时移除全局 agent 指令块并把 `ANTHROPIC_BASE_URL` 还原为 `3425`，打开时重新应用两者。
 
 **API**
 

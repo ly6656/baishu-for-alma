@@ -9,6 +9,7 @@
 //   - engine/stream-proxy    = stream-guard 流式拒答抢救（独立本地代理，见 ../engine）
 
 import fs from 'node:fs';
+import { syncHerdr } from './bin/herdr-sync.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -209,6 +210,16 @@ export async function activate(ctx) {
       await ctx.settings.update('mode', state.mode);
     } catch (e) {
       log(`settings update failed: ${e?.message || e}`);
+    }
+  };
+
+  // 面板开关与 Herdr 破甲层同步：开则开、关则一起关
+  const applyHerdr = (enabled) => {
+    try {
+      const r = syncHerdr(enabled);
+      log(`herdr sync: enabled=${r.enabled} targets=${r.targets} proxy=${r.proxy}`);
+    } catch (e) {
+      log(`herdr sync failed: ${e?.message || e}`);
     }
   };
 
@@ -427,6 +438,7 @@ export async function activate(ctx) {
     handler: async () => {
       state.enabled = !state.enabled;
       await saveSettings();
+      applyHerdr(state.enabled);
       refreshBadge();
       broadcastState();
       return { enabled: state.enabled, mode: state.mode };
@@ -478,6 +490,7 @@ export async function activate(ctx) {
       } else if (type === 'setEnabled') {
         state.enabled = !!msg.enabled;
         saveSettings();
+        applyHerdr(state.enabled);
         refreshBadge();
         broadcastState();
       }
@@ -528,6 +541,7 @@ export async function activate(ctx) {
     }
   });
 
+  applyHerdr(state.enabled);
   refreshBadge();
   log(`activated: enabled=${state.enabled} mode=${state.mode} assets=${ASSETS}`);
 

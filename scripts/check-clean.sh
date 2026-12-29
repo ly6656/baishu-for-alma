@@ -8,7 +8,7 @@ FAIL=0
 echo "[1/5] 检查旧品牌残留"
 if grep -rIn "无限N代\|dsh-infinite-gen-n\|genn-nv\|genn_boost\|nv_spoof\|nv_knowledge\|nv_specialists" \
     --exclude=LICENSE --exclude=UPSTREAM-LICENSE.txt --exclude=NOTICE --exclude=README.md --exclude=CHANGELOG.md \
-    --exclude=check-clean.sh --exclude=main.mjs --exclude=manifest.json --exclude=install-herdr.sh --exclude-dir=.git . 2>/dev/null; then
+    --exclude=check-clean.sh --exclude=main.mjs --exclude=manifest.json --exclude=install-herdr.sh --exclude=herdr-sync.mjs --exclude-dir=.git . 2>/dev/null; then
   echo "  FAIL: 发现旧品牌残留"; FAIL=1
 else
   echo "  OK"

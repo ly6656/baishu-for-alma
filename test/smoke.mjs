@@ -1,3 +1,4 @@
+process.env.BAISHU_NO_HERDR_SYNC = '1';
 // 离线冒烟测试：用 mock ctx 验证白枢 Alma 插件各挂钩点
 import assert from 'node:assert/strict';
 import { activate } from '../plugin/main.mjs';
